@@ -1,0 +1,44 @@
+# Render blueprint for the API. Nothing is deployed until you connect a repository in Render.
+# Secrets are never written here: every "sync: false" value is entered in the Render dashboard.
+# Use one service (and one database) per environment: staging first, then production.
+services:
+  - type: web
+    name: sms-api
+    runtime: node
+    region: frankfurt
+    plan: starter
+    autoDeploy: false # releases are started deliberately (see docs/DEPLOYMENT.md)
+    buildCommand: npm ci --include=dev && npm run build -w backend
+    startCommand: npm start -w backend
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '20'
+      - key: LOG_LEVEL
+        value: info
+      - key: TRUST_PROXY_HOPS
+        value: '1'
+      - key: MAIL_DRIVER
+        value: smtp
+      - key: SMTP_HOST # from your e-mail provider
+        sync: false
+      - key: SMTP_PORT
+        value: '587' # 465 also needs SMTP_SECURE=true
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM # e.g. School System <no-reply@example.org>
+        sync: false
+      - key: DATABASE_URL # the restricted application role, with sslmode=require
+        sync: false
+      - key: MIGRATION_DATABASE_URL # the owner role; used only to migrate
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS # e.g. https://app.example.org
+        sync: false
+      - key: APP_BASE_URL # e.g. https://app.example.org
+        sync: false
